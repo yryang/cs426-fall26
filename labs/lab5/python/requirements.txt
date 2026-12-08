@@ -1,0 +1,3 @@
+# Use one fixed version on all nodes. The version must agree with the CUDA of the cluster.
+torch
+torchvision

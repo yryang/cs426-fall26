@@ -1,0 +1,27 @@
+# Ubuntu packages for PENNY development.
+# One list for two environments:
+#   - the Mac dev container   (.devcontainer/Dockerfile)
+#   - the Lambda instance     (scripts/setup_lambda.sh)
+# One package for each line. Lines that start with # are comments.
+
+build-essential
+cmake
+ninja-build
+pkg-config
+git
+openssh-client
+ca-certificates
+
+# debug and editor tools
+gdb
+clangd
+tmux
+less
+
+# MPI: launch of the ranks and exchange of connection data
+openmpi-bin
+libopenmpi-dev
+
+# scripts
+python3
+python3-pip
