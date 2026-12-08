@@ -46,8 +46,6 @@ PENNY is designed to mirror aspects of the structure of NCCL. (Some parts of PEN
 
 One final note on PENNY's structure: NCCL bootstraps its own communication network for setup and logistical communication. This is rather complicated, so PENNY avoids it, instead using MPI as the networking backbone. PENNY additionally uses MPI as transport for networking links. We use a version of MPI with GPU support so that it can transfer directly from GPU memory to GPU memory -- this substitutes for the InfiniBand Verbs API from NCCL.
 
-You may notice that MPI offers some collective communications and wonder if we are doing more than just wrapping MPI. Fear not: we can better control our communication topology to better handle inter-node communications, and by operating the collectives through kernels we can perform our reductions within GPU memory without extraneous trips to the host memory. Part 3 measures where these choices help, and where an untuned library still loses.
-
 ## Getting Started
 
 Open this folder in the dev container (or on a machine with CUDA and Open MPI), then build:
