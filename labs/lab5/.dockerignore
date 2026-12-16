@@ -1,0 +1,6 @@
+# The image build needs only the package list. Keep all other files out of
+# the Docker build context, so that the build stays fast.
+*
+!scripts/
+scripts/*
+!scripts/packages.txt

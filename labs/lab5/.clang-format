@@ -1,0 +1,23 @@
+# Code format for PENNY. clangd applies it in the editor.
+# The options are valid for clang-format 14, which is the clangd version
+# in the dev container (Ubuntu 22.04).
+BasedOnStyle: Google
+IndentWidth: 4
+AccessModifierOffset: -4
+ColumnLimit: 95
+
+# "T* ptr", not "T *ptr".
+DerivePointerAlignment: false
+PointerAlignment: Left
+
+# Keep function bodies and control statements on their own lines.
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+
+# Put the backslashes of a multi-line macro directly after the text.
+AlignEscapedNewlines: Left
+
+# Do not change the include order. The own header of a source file must
+# stay first, and the order of CUDA and MPI headers can be important.
+SortIncludes: false

@@ -29,7 +29,7 @@ PENNY_DEVICE void pennyChannelPart(int64_t count, int nChannels, int channelId, 
 template <typename T>
 PENNY_DEVICE void pennyRingAllReduce(PennyPrims<T>* prims, int index, int nRanks, int64_t offset,
                                      int64_t count) {
-    // Your code here (1C).
+    // Your code here (2D).
 }
 
 template <typename T>

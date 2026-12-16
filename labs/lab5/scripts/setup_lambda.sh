@@ -25,11 +25,14 @@ section() { printf '\n=== %s ===\n' "$1"; }
 
 # A new instance often runs its own package update at the first start.
 # Wait for that lock (up to 10 minutes) and do not stop with an error.
-APT_WAIT="-o DPkg::Lock::Timeout=600"
+APT_WAIT="-o DPkg::Lock::Timeout=600 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=2"
+# No questions from apt, debconf or needrestart: there is often no terminal.
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+SUDO_ENV="sudo -E"
 
 if [[ $DO_INSTALL -eq 1 ]]; then
   section "Install packages from scripts/packages.txt"
-  sudo apt-get $APT_WAIT update
+  $SUDO_ENV apt-get $APT_WAIT update
   # Some images (Lambda) have the Mellanox build of Open MPI in /usr/mpi.
   # Ubuntu's Open MPI conflicts with its UCX package, so do not install it there.
   SKIP_PATTERN='^$'
@@ -39,10 +42,10 @@ if [[ $DO_INSTALL -eq 1 ]]; then
   fi
   grep -vE '^[[:space:]]*(#|$)' "$HERE/packages.txt" \
     | grep -vE "$SKIP_PATTERN" \
-    | xargs sudo apt-get $APT_WAIT install -y --no-install-recommends
+    | xargs $SUDO_ENV apt-get $APT_WAIT install -y --no-install-recommends
 
   section "NCCL headers (for the baseline and nccl-tests)"
-  if ! sudo apt-get $APT_WAIT install -y --no-install-recommends libnccl-dev; then
+  if ! $SUDO_ENV apt-get $APT_WAIT install -y --no-install-recommends libnccl-dev; then
     echo "WARNING: could not install libnccl-dev. The NCCL baseline needs it."
   fi
 fi

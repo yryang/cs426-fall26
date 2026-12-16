@@ -1,0 +1,29 @@
+{
+  "name": "PENNY dev",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/penny,type=bind",
+  "workspaceFolder": "/workspaces/penny",
+  "mounts": [
+    "source=penny-build,target=/workspaces/penny/build,type=volume"
+  ],
+  "runArgs": [
+    "--shm-size=2g",
+    "--cap-add=SYS_PTRACE",
+    "--security-opt",
+    "seccomp=unconfined"
+  ],
+  "remoteUser": "dev",
+  "postCreateCommand": "sudo chown dev:dev /workspaces/penny/build",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "llvm-vs-code-extensions.vscode-clangd",
+        "ms-vscode.cmake-tools",
+        "nvidia.nsight-vscode-edition"
+      ]
+    }
+  }
+}

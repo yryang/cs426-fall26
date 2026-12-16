@@ -6,7 +6,7 @@ PennyResult pennyRingOrder(const std::vector<PennyPeerInfo>& peers, int channelI
                            std::vector<int>* order) {
     if (order == nullptr || channelId < 0 || peers.empty()) return pennyInvalidArgument;
 
-    // Your code here (1D). This version gives all channels the ring in rank order.
+    // Your code here (2E). This version gives all channels the ring in rank order.
     order->clear();
     for (const PennyPeerInfo& peer : peers) order->push_back(peer.rank);
     std::sort(order->begin(), order->end());

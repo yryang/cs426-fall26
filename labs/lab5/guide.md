@@ -1,10 +1,8 @@
 # A Conceptual Guide to NCCL and PENNY
 
-Dec 3, 2026 · @Toph
-
 ## Introduction
 
-This guide explains the concepts behind a collective communication library such as NCCL. It supplements the paper "Demystifying NCCL". The paper tells you what NCCL does. This guide tells you why the parts have their design, and how the same parts work in Lab 6's framework: PENNY (the Pedagogical Engine for Nccl Nous at Yale).
+This guide explains the concepts behind a collective communication library such as NCCL. It supplements the paper "Demystifying NCCL". The paper tells you what NCCL does. This guide tells you why the parts have their design, and how the same parts work in Lab 5's framework: PENNY (the Pedagogical Engine for Nccl Nous at Yale).
 
 A collective is an operation in which a group of processes (usually one for each GPU) work together to move or combine the data that each one holds. Each process of the group must call it. Section 1 makes this more exact with ranks and communicators. In an all-reduce, each process gives a buffer, and each process gets the element-wise sum of all the buffers. In an all-gather, each process gets the buffers of all processes. In a broadcast, each process gets the buffer of one process.
 
@@ -12,7 +10,7 @@ PENNY is the small collective library of the PSET. It copies the structure of NC
 
 - **PENNY** **runs under MPI.** MPI starts the processes, carries the setup messages, and carries the data between nodes.
 - **PENNY** **has two transports.** P2P connects GPUs in the same node. Net connects GPUs on different nodes, through MPI.
-- **PENNY** **has one collective, the all-reduce.** Its first algorithm is a ring: each process sends only to the next process, and the last process sends to the first (section 10). Part 2 of the PSET adds a second algorithm.
+- **PENNY** **has one collective, the all-reduce.** Its first algorithm is a ring: each process sends only to the next process, and the last process sends to the first (section 10). Part 3 of the PSET adds a second algorithm.
 
 Each section tells you where PENNY is different from NCCL.
 
@@ -577,7 +575,7 @@ On two nodes, two or more channels are usually necessary to fill the network car
 
 ### Other algorithms on the same stack
 
-The ring is one plan on the stack of section 8. Three other plans are common. Part 2 of the PSET asks for a tree or recursive doubling:
+The ring is one plan on the stack of section 8. Three other plans are common. Part 3 of the PSET asks for a tree or recursive doubling:
 
 - **Tree.** Each rank receives from its children and sends to its parent, then the result goes down again. A rank in a tree can have more than one receive peer.
 - **Hierarchical all-reduce.** Each node first reduces on its fast local links. Then only one exchange crosses the network. Then each node broadcasts the result locally.

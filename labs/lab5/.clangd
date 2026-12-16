@@ -1,0 +1,57 @@
+# clangd configuration for a project that nvcc compiles.
+# clangd reads compile_commands.json, but clang does not know many nvcc flags.
+# This file removes those flags and tells clang to read .cu files as CUDA.
+#
+# NOT TESTED YET: adjust it after the first build. As an alternative, the
+# Nsight extension can write this file: run the command
+# "CUDA: Configure CUDA C++ Language Support" in VS Code.
+CompileFlags:
+  Remove:
+    - -Xcompiler*
+    - -Xfatbin*
+    - -gencode*
+    - --generate-code*
+    - -ccbin*
+    - --compiler-options*
+    - -forward-unknown-to-host-compiler
+    - --expt-extended-lambda
+    - --expt-relaxed-constexpr
+  # Host files (.cc, .h) that include CUDA headers such as cuda_runtime.h.
+  # This path is the CUDA location in the dev container. When a CMake build
+  # exists, compile_commands.json gives the path and this line is a fallback.
+  Add:
+    - -isystem/usr/local/cuda/include
+    # The internal headers of PENNY, as a fallback when no compile_commands.json exists.
+    # The first three lines apply when this folder is the workspace of the dev container
+    # (/workspaces/penny). The other lines apply when the repository root is the workspace.
+    # clang ignores a path that does not exist.
+    - -I/workspaces/penny/src/include
+    - -I/workspaces/penny/src/device
+    - -I/workspaces/penny/tests
+    - -I/workspaces/penny/student/src/include
+    - -I/workspaces/penny/student/src/device
+    - -I/workspaces/penny/student/tests
+    # The Open MPI headers (mpi.h) from the Ubuntu package libopenmpi-dev.
+    # The path contains the CPU architecture: arm64 in the dev container on
+    # Apple Silicon, x86_64 on Lambda. clang ignores a path that does not
+    # exist, so the two lines can stay. "mpicxx --showme:compile" prints
+    # the real path. This is also a fallback until a CMake build exists.
+    - -isystem/usr/lib/aarch64-linux-gnu/openmpi/include
+    - -isystem/usr/lib/x86_64-linux-gnu/openmpi/include
+---
+If:
+  PathMatch: .*\.(cu|cuh)$
+CompileFlags:
+  Add:
+    - -xcuda
+    - --cuda-path=/usr/local/cuda
+    - --cuda-gpu-arch=sm_80
+    - --no-cuda-version-check
+---
+# Without compile_commands.json, clangd can read a .h file as C. The PENNY headers are C++.
+If:
+  PathMatch: .*\.h$
+CompileFlags:
+  Add:
+    - -xc++
+    - -std=c++17

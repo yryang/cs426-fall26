@@ -1,3 +1,4 @@
-# Use one fixed version on all nodes. The version must agree with the CUDA of the cluster.
-torch
-torchvision
+# Use one fixed version on all machines. These wheels are for CUDA 12.9:
+#   pip install -r python/requirements.txt --index-url https://download.pytorch.org/whl/cu129
+torch==2.13.0
+torchvision==0.28.0

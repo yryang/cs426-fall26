@@ -115,38 +115,38 @@ struct PennyPrims {
 
     // Waits until the peers are ready for this step: data to receive, space to send
     PENNY_DEVICE void waitPeer(bool useRecv, bool useSend) {
-        // Your code here (1A).
+        // Your code here (2B).
     }
 
     // Publishes this step to the peers. Call it when all threads have completed the step
     PENNY_DEVICE void postPeer(bool useRecv, bool useSend, int64_t count) {
-        // Your code here (1A).
+        // Your code here (2B).
     }
 
     // One step. A step with count 0 does the flow control only: all ranks must do the
     // same number of steps
     PENNY_DEVICE void genericOp(bool useRecv, bool useSend, bool useInput, bool useOutput,
                                 int64_t inOffset, int64_t outOffset, int64_t count) {
-        // Your code here (1B).
+        // Your code here (2C).
     }
 
     PENNY_DEVICE void send(int64_t inOffset, int64_t count) {
-        // Your code here (1B).
+        // Your code here (2C).
     }
 
     PENNY_DEVICE void recv(int64_t outOffset, int64_t count) {
-        // Your code here (1B).
+        // Your code here (2C).
     }
 
     PENNY_DEVICE void recvReduceSend(int64_t inOffset, int64_t count) {
-        // Your code here (1B).
+        // Your code here (2C).
     }
 
     PENNY_DEVICE void recvReduceCopySend(int64_t inOffset, int64_t outOffset, int64_t count) {
-        // Your code here (1B).
+        // Your code here (2C).
     }
 
     PENNY_DEVICE void recvCopySend(int64_t outOffset, int64_t count) {
-        // Your code here (1B).
+        // Your code here (2C).
     }
 };

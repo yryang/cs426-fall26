@@ -1,8 +1,8 @@
 """ResNet-18 on CIFAR-10 with DistributedDataParallel.
 
-NCCL is the backend of PyTorch. With --comm penny, the gradient all-reduce
-goes to PENNY through a DDP communication hook. With --comm nccl-hook, it goes
-to NCCL through a hook of the same form, for a comparable all-reduce time.
+With --comm nccl, NCCL is the backend of PyTorch. With --comm penny, the
+backend is "penny" (penny_backend.py): the gradient all-reduces go to PENNY,
+and the other collectives of DDP go to NCCL. The DDP code is the same.
 
     ./scripts/run_train.sh 2 --comm penny --steps 200
 """
@@ -19,7 +19,7 @@ from torch.nn.parallel import DistributedDataParallel
 
 def parse_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--comm", choices=["nccl", "nccl-hook", "penny"], default="nccl")
+    parser.add_argument("--comm", choices=["nccl", "penny"], default="nccl")
     parser.add_argument("--data", choices=["synthetic", "cifar10"], default="synthetic")
     parser.add_argument("--data-root", default="./data")
     parser.add_argument("--steps", type=int, default=200)
@@ -53,7 +53,10 @@ def main():
     args = parse_args()
     import torchvision
 
-    dist.init_process_group("nccl")
+    if args.comm == "penny":
+        os.environ["PENNY_CHANNELS"] = str(args.channels)
+        import penny_backend  # noqa: F401  (registers the backend "penny")
+    dist.init_process_group(args.comm)
     rank, world = dist.get_rank(), dist.get_world_size()
     device = torch.device("cuda:0")  # the launch wrapper gives each rank one GPU
 
@@ -61,23 +64,6 @@ def main():
     model = torchvision.models.resnet18(num_classes=10).to(device)
     model = DistributedDataParallel(model, device_ids=[0])
     optimizer = torch.optim.SGD(model.parameters(), lr=args.lr, momentum=0.9)
-
-    comm, state = None, None
-    if args.comm == "penny":
-        import penny
-        from hook import HookState, penny_allreduce_hook
-
-        penny.init()
-        comm = penny.Comm(n_channels=args.channels)
-        if comm.rank != rank or comm.size != world:
-            raise RuntimeError("the PENNY rank and the PyTorch rank are different")
-        state = HookState(comm)
-        model.register_comm_hook(state, penny_allreduce_hook)
-    elif args.comm == "nccl-hook":
-        from hook import HookState, nccl_allreduce_hook
-
-        state = HookState()
-        model.register_comm_hook(state, nccl_allreduce_hook)
 
     images, labels = load_data(args, rank, world, device)
     order = torch.Generator(device="cpu").manual_seed(99 + rank)
@@ -98,8 +84,6 @@ def main():
         torch.cuda.synchronize()
         if step >= warmup:
             timed_seconds += time.perf_counter() - start
-        if step == warmup - 1 and state is not None:
-            state.seconds, state.calls = 0.0, 0
         if rank == 0:
             if log is not None:
                 log.write(f"{step} {loss.item():.6f}\n")
@@ -110,16 +94,9 @@ def main():
     if rank == 0:
         print(f"comm {args.comm}, ranks {world}, batch {args.batch} for each rank")
         print(f"time for each step: {1000 * timed_seconds / timed_steps:.2f} ms")
-        if state is not None:
-            print(f"time in the all-reduce for each step: "
-                  f"{1000 * state.seconds / timed_steps:.2f} ms "
-                  f"({state.calls // timed_steps} calls)")
     if log is not None:
         log.close()
 
-    if comm is not None:
-        comm.close()
-        penny.finalize()
     dist.destroy_process_group()
 
 
