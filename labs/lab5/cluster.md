@@ -120,7 +120,7 @@ The handout says that the whole lab runs on one machine. On this cluster, a 4-GP
 - **Task 4A.** Do the 4-GPU measurements as the handout tells you. To see what the net transport costs, also compare two runs on one box: `gpu-run mpirun -np 2 ...` with and without `PENNY_P2P_DISABLE=1`. With the variable set, the data between the two GPUs of the box goes through the proxy thread and MPI, but not through the network card.
 - **Task 2E.** The handout says that you cannot measure this task. On two boxes, you can measure one part of it: the number of times that the ring crosses between the boxes. For example, `mpirun --map-by node` gives the ranks numbers that alternate between the boxes. You cannot measure the second part. Each box has only one network card, so all channels cross through the same card, and a different crossing GPU for each channel does not add network bandwidth here.
 - **Three ranks.** `gpu-run -g 4 mpirun -np 3 ...` puts 2 ranks on the first box and 1 rank on the second box.
-- **Optional enrichment.** [part4-addendum.md](part4-addendum.md) is a short check of the topology: you compare what `nvidia-smi` shows with what PENNY sees.
+- **Optional enrichment.** [part4-optional-addendum.md](part4-optional-addendum.md) is a short check of the topology: you compare what `nvidia-smi` shows with what PENNY sees.
 
 ## Limits and rules
 
