@@ -30,9 +30,9 @@ Finally, as a note, this lab serves as a final project, so we expect more agency
 
 This lab includes a Dockerfile (in `.devcontainer/`) that will install the essential libraries. You can do a large part of Part 2 in this container without a GPU: the flow control, the primitives and the schedules also compile for the host, and `test_device_sim` runs them on CPU threads. `test_ring` needs no GPU either.
 
-You need a real CUDA GPU for everything else: the transports, the kernel launch, and all measurements. The whole lab runs on one machine. Use GPUs that support peer-to-peer access between GPUs (data center or workstation cards; most consumer GeForce cards do not), because the P2P transport needs it.
+You need a real CUDA GPU for everything else: the transports, the kernel launch, and all measurements. Runs with 1 or 2 GPUs use one machine. On the class cluster, the 4-GPU runs of Part 4 use two machines with 2 GPUs each. Use GPUs that support peer-to-peer access between GPUs (data center or workstation cards; most consumer GeForce cards do not), because the P2P transport needs it.
 
-**GPU access.** We have not yet decided how you will get GPU time for this lab. We will announce it on Ed. The steps below apply to any machine that you use.
+**GPU access.** The class cluster gives you GPU time. [cluster.md](cluster.md) tells you how to get access, and how to start each run there: you put `gpu-run` before the commands of this handout. The steps below apply to any machine that you use.
 
 Use the smallest machine that does the job, in three steps:
 
@@ -94,7 +94,7 @@ CHECK PASS
 
 Before you write any code, `penny_bench` does not hang. It prints `check=BAD` for each size, and then `BENCH FAIL`.
 
-Notes for a rented GPU machine:
+Notes for a rented GPU machine (not necessary on the class cluster, where all of this is installed):
 
 * Many images have the CUDA compiler in `/usr/local/cuda/bin`, but not on the `PATH`. CMake finds it there.
 * Many images have no MPI. `apt-get install openmpi-bin libopenmpi-dev` is sufficient for all tasks. With this MPI, the net transport keeps its slots in host memory, and `penny_check` reports that. This is correct.
@@ -261,7 +261,7 @@ Your rings should:
 2. Cross between nodes as few times as possible.
 3. Cross at a different GPU for each channel.
 
-The machines of this lab have one node, so you cannot measure this task. `test_ring` tests it with simulated node tables, and it needs no GPU.
+On one machine, you cannot measure this task. `test_ring` tests it with simulated node tables, and it needs no GPU. The 4-GPU setup of the class cluster has two nodes: [cluster.md](cluster.md) tells you what you can measure there.
 
 `test_ring` checks one reasonable design; if you choose another, change the test and explain your design under **Part 2** in `discussions.md`.
 
